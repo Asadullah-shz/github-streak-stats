@@ -68,9 +68,8 @@ export function calculateStats(weeks: { contributionDays: ContributionDay[] }[])
   const timeZone = process.env.STREAK_TIMEZONE || 'UTC';
   const today = getDateKeyInTimezone(new Date(), timeZone);
   const yesterday = shiftDateKey(today, -1);
-  const eligibleEndDate = allDays.some(day => day.date === today)
-    ? today
-    : yesterday;
+  const todayHasContribution = allDays.some(day => day.date === today && day.contributionCount > 0);
+  const eligibleEndDate = todayHasContribution ? today : yesterday;
   const endIndex = allDays.findIndex(day => day.date === eligibleEndDate);
 
   let currentStreak = 0;
