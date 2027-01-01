@@ -7,8 +7,8 @@ import { handleSvgRequest, UserNotFoundError } from '@/lib/api';
 
 export const runtime = 'edge';
 
-const FRESH_SECONDS = 1800;
-const STALE_SECONDS = 604800;
+const FRESH_SECONDS = 300;
+const STALE_SECONDS = 900;
 
 export function GET(request: import('next/server').NextRequest) {
   return handleSvgRequest(request, {
@@ -17,7 +17,7 @@ export function GET(request: import('next/server').NextRequest) {
     errorSize: { width: 495, height: hideTitle => hideTitle ? 150 : 195 },
     render: async ({ searchParams, username, theme, hideTitle }) => {
       const localeStrings = getLocale(searchParams.get('locale') || 'en');
-      const contributions = await cachedFetch(`contrib:${username}`, () => fetchContributions(username), {
+      const contributions = await cachedFetch(`contrib:v2:${username}`, () => fetchContributions(username), {
         freshSeconds: FRESH_SECONDS,
         staleSeconds: STALE_SECONDS,
       });
