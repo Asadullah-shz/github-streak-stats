@@ -20,7 +20,10 @@ function shiftDateKey(dateKey: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
-export function calculateStats(weeks: { contributionDays: ContributionDay[] }[]) {
+export function calculateStats(
+  weeks: { contributionDays: ContributionDay[] }[],
+  options: { carryForwardDays?: number; carryForwardEndDate?: string } = {}
+) {
   const allDays = weeks.flatMap(week => week.contributionDays)
     .filter(day => /^\d{4}-\d{2}-\d{2}$/.test(day.date))
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -96,11 +99,23 @@ export function calculateStats(weeks: { contributionDays: ContributionDay[] }[])
     return `${months[month - 1]} ${day}, ${year}`;
   };
 
+  // A custom historical carry-forward is display-only. It is added only while a
+  // real current streak is active; it never fabricates contribution days.
+  const carryForwardDays = Math.max(0, options.carryForwardDays ?? 0);
+  const displayedCurrentStreak = currentStreak > 0
+    ? currentStreak + carryForwardDays
+    : 0;
+  const carryForwardRange = carryForwardDays > 0 && currentStreak > 0
+    ? `Custom carry-forward: ${carryForwardDays} days (through ${format(options.carryForwardEndDate ?? '')}) + ${format(currentStreakStart)} - ${format(currentStreakEnd)}`
+    : currentStreak > 0
+      ? `${format(currentStreakStart)} - ${format(currentStreakEnd)}`
+      : 'No current streak';
+
   return {
     totalContributions,
     totalDateRange: `${format(allDays[0]?.date ?? '')} - ${format(eligibleEndDate && endIndex >= 0 ? eligibleEndDate : allDays[allDays.length - 1]?.date ?? '')}`,
-    currentStreak,
-    currentStreakRange: currentStreak > 0 ? `${format(currentStreakStart)} - ${format(currentStreakEnd)}` : 'No current streak',
+    currentStreak: displayedCurrentStreak,
+    currentStreakRange: carryForwardRange,
     longestStreak,
     longestStreakRange: longestStreak > 0 ? `${format(longestStreakStart)} - ${format(longestStreakEnd)}` : 'No streaks found',
   };
