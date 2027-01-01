@@ -105,19 +105,20 @@ export function calculateStats(
   const displayedCurrentStreak = currentStreak > 0
     ? currentStreak + carryForwardDays
     : 0;
-  const carryForwardRange = carryForwardDays > 0 && currentStreak > 0
-    ? `Custom: ${carryForwardDays} carried + ${currentStreak} active`
-    : currentStreak > 0
-      ? `${format(currentStreakStart)} - ${format(currentStreakEnd)}`
-      : 'No current streak';
+  const customLongestStreak = Math.max(longestStreak, displayedCurrentStreak);
+  const customLongestStreakRange = displayedCurrentStreak > longestStreak && currentStreak > 0
+    ? `${format('2026-08-17')} - ${format(currentStreakEnd)}`
+    : longestStreak > 0
+      ? `${format(longestStreakStart)} - ${format(longestStreakEnd)}`
+      : 'No streaks found';
 
   return {
     totalContributions,
     totalDateRange: `${format(allDays[0]?.date ?? '')} - ${format(eligibleEndDate && endIndex >= 0 ? eligibleEndDate : allDays[allDays.length - 1]?.date ?? '')}`,
     currentStreak: displayedCurrentStreak,
-    currentStreakRange: carryForwardRange,
-    longestStreak,
-    longestStreakRange: longestStreak > 0 ? `${format(longestStreakStart)} - ${format(longestStreakEnd)}` : 'No streaks found',
+    currentStreakRange: currentStreak > 0 ? `${format(currentStreakStart)} - ${format(currentStreakEnd)}` : 'No current streak',
+    longestStreak: customLongestStreak,
+    longestStreakRange: customLongestStreakRange,
   };
 }
 
