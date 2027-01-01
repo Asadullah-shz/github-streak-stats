@@ -106,7 +106,7 @@ export function calculateStats(
     ? currentStreak + carryForwardDays
     : 0;
   const carryForwardRange = carryForwardDays > 0 && currentStreak > 0
-    ? `Custom carry-forward: ${carryForwardDays} days (through ${format(options.carryForwardEndDate ?? '')}) + ${format(currentStreakStart)} - ${format(currentStreakEnd)}`
+    ? `Custom: ${carryForwardDays} carried + ${currentStreak} active`
     : currentStreak > 0
       ? `${format(currentStreakStart)} - ${format(currentStreakEnd)}`
       : 'No current streak';
