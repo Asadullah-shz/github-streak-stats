@@ -22,7 +22,7 @@ function shiftDateKey(dateKey: string, days: number): string {
 
 export function calculateStats(weeks: { contributionDays: ContributionDay[] }[]) {
   const allDays = weeks.flatMap(week => week.contributionDays)
-    .filter(day => /^\\d{4}-\\d{2}-\\d{2}$/.test(day.date))
+    .filter(day => /^\d{4}-\d{2}-\d{2}$/.test(day.date))
     .sort((a, b) => a.date.localeCompare(b.date));
 
   let longestStreak = 0;
