@@ -61,7 +61,7 @@ export default function Home() {
 
   const copyToClipboard = () => {
     if (!url || !activeUsername) return;
-    navigator.clipboard.writeText(`[![GitHub Streak](${url.split('&v=')[0]})](https://github.com/${activeUsername})`);
+    const cacheBustedUrl = url.replace(/([?&])v=\\d+/, `$1v=${Date.now()}`);\n    navigator.clipboard.writeText(`[![GitHub Streak](${cacheBustedUrl})](https://github.com/${activeUsername})`);
     showToast('Markdown copied to clipboard!');
   };
 
