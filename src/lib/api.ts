@@ -23,7 +23,7 @@ interface SvgRouteOptions {
   defaultHideTitle: boolean;
   customKeys: readonly (keyof Theme)[];
   errorSize: { width: number; height: (hideTitle: boolean) => number };
-  render: (context: SvgRouteContext) => Promise<string>;
+  render: (context: SvgRouteContext) => Promise<string>;\n  cacheControl?: string;
 }
 
 function getErrorMessage(error: unknown): string {
@@ -69,7 +69,7 @@ export async function handleSvgRequest(request: NextRequest, options: SvgRouteOp
   const context: SvgRouteContext = { searchParams, username, theme, themeParam, hideTitle };
 
   try {
-    return svgResponse(await options.render(context));
+    return svgResponse(await options.render(context), options.cacheControl);
   } catch (error: unknown) {
     const errorSvg = generateErrorSVG(
       getErrorMessage(error),
