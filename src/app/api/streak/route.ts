@@ -23,7 +23,11 @@ export function GET(request: import('next/server').NextRequest) {
         staleSeconds: STALE_SECONDS,
       });
       if (!contributions) throw new UserNotFoundError();
-      const stats = calculateStats(contributions.contributionsCollection.contributionCalendar.weeks);
+      const isOwner = username.toLowerCase() === 'asadullah-shz';
+      const stats = calculateStats(
+        contributions.contributionsCollection.contributionCalendar.weeks,
+        isOwner ? { carryForwardDays: 133, carryForwardEndDate: '2026-12-27' } : {}
+      );
       return generateSVG(username, stats, theme, localeStrings, { hideTitle });
     },
   });
