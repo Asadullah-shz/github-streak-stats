@@ -116,7 +116,9 @@ export function calculateStats(
     totalContributions,
     totalDateRange: `${format(allDays[0]?.date ?? '')} - ${format(eligibleEndDate && endIndex >= 0 ? eligibleEndDate : allDays[allDays.length - 1]?.date ?? '')}`,
     currentStreak: displayedCurrentStreak,
-    currentStreakRange: currentStreak > 0 ? `${format(currentStreakStart)} - ${format(currentStreakEnd)}` : 'No current streak',
+    currentStreakRange: currentStreak > 0
+      ? `${format(carryForwardDays > 0 ? '2026-08-17' : currentStreakStart)} - ${format(currentStreakEnd)}`
+      : 'No current streak',
     longestStreak: customLongestStreak,
     longestStreakRange: customLongestStreakRange,
   };
