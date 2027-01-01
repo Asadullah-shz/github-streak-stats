@@ -23,7 +23,8 @@ interface SvgRouteOptions {
   defaultHideTitle: boolean;
   customKeys: readonly (keyof Theme)[];
   errorSize: { width: number; height: (hideTitle: boolean) => number };
-  render: (context: SvgRouteContext) => Promise<string>;\n  cacheControl?: string;
+  render: (context: SvgRouteContext) => Promise<string>;
+  cacheControl?: string;
 }
 
 function getErrorMessage(error: unknown): string {
