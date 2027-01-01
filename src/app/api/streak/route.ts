@@ -14,7 +14,8 @@ export function GET(request: import('next/server').NextRequest) {
   return handleSvgRequest(request, {
     defaultHideTitle: true,
     customKeys: ['bg_color', 'border_color', 'title_color', 'text_color', 'ring_color', 'fire_color', 'currStreakNum_color', 'sideNums_color', 'currStreakLabel_color', 'sideLabels_color', 'dates_color'],
-    errorSize: { width: 495, height: hideTitle => hideTitle ? 150 : 195 },\n    cacheControl: 'public, max-age=300, s-maxage=300, stale-while-revalidate=600',
+    errorSize: { width: 495, height: hideTitle => hideTitle ? 150 : 195 },
+    cacheControl: 'public, max-age=300, s-maxage=300, stale-while-revalidate=600',
     render: async ({ searchParams, username, theme, hideTitle }) => {
       const localeStrings = getLocale(searchParams.get('locale') || 'en');
       const contributions = await cachedFetch(`contrib:v2:${username}`, () => fetchContributions(username), {
