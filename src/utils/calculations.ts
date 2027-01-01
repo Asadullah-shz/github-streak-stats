@@ -3,8 +3,27 @@ interface ContributionDay {
   date: string;
 }
 
+function getDateKeyInTimezone(date: Date, timeZone: string): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const part = (type: string) => parts.find(item => item.type === type)?.value ?? '';
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+function shiftDateKey(dateKey: string, days: number): string {
+  const date = new Date(`${dateKey}T12:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
 export function calculateStats(weeks: { contributionDays: ContributionDay[] }[]) {
-  const allDays = weeks.flatMap((week) => week.contributionDays);
+  const allDays = weeks.flatMap(week => week.contributionDays)
+    .filter(day => /^\\d{4}-\\d{2}-\\d{2}$/.test(day.date))
+    .sort((a, b) => a.date.localeCompare(b.date));
 
   let longestStreak = 0;
   let totalContributions = 0;
@@ -16,75 +35,71 @@ export function calculateStats(weeks: { contributionDays: ContributionDay[] }[])
   for (let i = 0; i < allDays.length; i++) {
     const day = allDays[i];
     totalContributions += day.contributionCount;
+    const previousDate = i > 0 ? allDays[i - 1].date : '';
 
     if (day.contributionCount > 0) {
-      if (tempStreak === 0) tempStreakStart = day.date;
+      if (tempStreak === 0 || previousDate !== shiftDateKey(day.date, -1)) {
+        if (tempStreak > longestStreak) {
+          longestStreak = tempStreak;
+          longestStreakStart = tempStreakStart;
+          longestStreakEnd = previousDate;
+        }
+        tempStreak = 0;
+        tempStreakStart = day.date;
+      }
       tempStreak++;
     } else {
       if (tempStreak > longestStreak) {
         longestStreak = tempStreak;
         longestStreakStart = tempStreakStart;
-        longestStreakEnd = allDays[i - 1].date;
+        longestStreakEnd = previousDate;
       }
       tempStreak = 0;
+      tempStreakStart = '';
     }
   }
 
   if (tempStreak > longestStreak) {
     longestStreak = tempStreak;
     longestStreakStart = tempStreakStart;
-    longestStreakEnd = allDays[allDays.length - 1].date;
+    longestStreakEnd = allDays[allDays.length - 1]?.date ?? '';
   }
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  
-  let startIndex = allDays.length - 1;
-  for (let i = allDays.length - 1; i >= 0; i--) {
-    const dayDate = new Date(allDays[i].date);
-    dayDate.setHours(0, 0, 0, 0);
-    if (dayDate <= today) {
-      startIndex = i;
-      break;
-    }
-  }
+  const timeZone = process.env.STREAK_TIMEZONE || 'UTC';
+  const today = getDateKeyInTimezone(new Date(), timeZone);
+  const yesterday = shiftDateKey(today, -1);
+  const eligibleEndDate = allDays.some(day => day.date === today)
+    ? today
+    : yesterday;
+  const endIndex = allDays.findIndex(day => day.date === eligibleEndDate);
 
   let currentStreak = 0;
   let currentStreakStart = '';
   let currentStreakEnd = '';
 
-  if (allDays[startIndex] && allDays[startIndex].contributionCount > 0) {
-    currentStreakEnd = allDays[startIndex].date;
+  if (endIndex >= 0 && allDays[endIndex].contributionCount > 0) {
+    currentStreakEnd = allDays[endIndex].date;
     currentStreakStart = currentStreakEnd;
     currentStreak = 1;
-    for (let i = startIndex - 1; i >= 0; i--) {
-      if (allDays[i].contributionCount > 0) {
-        currentStreak++;
-        currentStreakStart = allDays[i].date;
-      } else break;
-    }
-  } else if (startIndex - 1 >= 0 && allDays[startIndex - 1].contributionCount > 0) {
-    currentStreakEnd = allDays[startIndex - 1].date;
-    currentStreakStart = currentStreakEnd;
-    currentStreak = 1;
-    for (let i = startIndex - 2; i >= 0; i--) {
-      if (allDays[i].contributionCount > 0) {
-        currentStreak++;
-        currentStreakStart = allDays[i].date;
-      } else break;
+
+    for (let i = endIndex - 1; i >= 0; i--) {
+      if (allDays[i].date !== shiftDateKey(allDays[i + 1].date, -1) ||
+          allDays[i].contributionCount === 0) break;
+      currentStreak++;
+      currentStreakStart = allDays[i].date;
     }
   }
 
   const format = (dateStr: string) => {
     if (!dateStr) return '';
-    const d = new Date(dateStr);
+    const [year, month, day] = dateStr.split('-').map(Number);
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return `${months[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+    return `${months[month - 1]} ${day}, ${year}`;
   };
 
   return {
     totalContributions,
-    totalDateRange: `${format(allDays[0]?.date)} - ${format(allDays[startIndex]?.date)}`,
+    totalDateRange: `${format(allDays[0]?.date ?? '')} - ${format(eligibleEndDate && endIndex >= 0 ? eligibleEndDate : allDays[allDays.length - 1]?.date ?? '')}`,
     currentStreak,
     currentStreakRange: currentStreak > 0 ? `${format(currentStreakStart)} - ${format(currentStreakEnd)}` : 'No current streak',
     longestStreak,
